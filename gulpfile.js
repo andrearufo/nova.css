@@ -18,7 +18,6 @@ var size = require('gulp-size');
 var postcss = require('gulp-postcss');
 var concat = require('gulp-concat');
 var autoprefixer = require('autoprefixer');
-var sourcemaps = require('gulp-sourcemaps');
 var cssnano = require('cssnano');
 var header = require('gulp-header');
 var log = require('fancy-log');
@@ -27,14 +26,12 @@ function style() {
     log.info('Starting style!');
     return (
         gulp
-            .src(paths.styles.src)
-            .pipe(sourcemaps.init())
+            .src(paths.styles.src, { sourcemaps: true })
             .pipe(sass().on('error', sass.logError))
             .pipe(postcss([autoprefixer()]))
             .pipe(header(comment + "\r\n"))
-            .pipe(sourcemaps.write('.'))
             .pipe(size())
-            .pipe(gulp.dest(paths.styles.dest))
+            .pipe(gulp.dest(paths.styles.dest, { sourcemaps: '.' }))
     );
 }
 exports.style = style;
@@ -43,16 +40,14 @@ function minify() {
     log.info('Starting minify!');
     return (
         gulp
-            .src(paths.styles.dest+'/nova.css')
-            .pipe(sourcemaps.init())
+            .src(paths.styles.dest+'/nova.css', { sourcemaps: true })
             .pipe(postcss([cssnano()]))
             .pipe(size())
             .pipe(size({
                 gzip: true
             }))
             .pipe(concat('nova.min.css'))
-            .pipe(sourcemaps.write('.'))
-            .pipe(gulp.dest(paths.styles.dest))
+            .pipe(gulp.dest(paths.styles.dest, { sourcemaps: '.' }))
     );
 }
 exports.minify = minify;
